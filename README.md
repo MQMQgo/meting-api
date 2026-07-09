@@ -74,6 +74,16 @@ http://服务器IP:8080/?type=song&id=591321
 
 端口、缓存、APCu、鉴权密钥等配置都可以在 `.env` 里修改。完整说明见 [DOCKER.md](DOCKER.md)。
 
+## Vercel 部署
+
+本仓库也补充了 Vercel 部署配置。Vercel 不使用 Docker Compose，这里通过 `vercel-php` runtime 运行：
+
+```bash
+vercel
+```
+
+或者在 Vercel 控制台导入仓库并选择 `vercel-deploy` 分支。完整说明见 [VERCEL.md](VERCEL.md)。
+
 ## Demo
 
 API-Demo:
