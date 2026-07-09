@@ -1,0 +1,10 @@
+.git
+.gitignore
+.env
+vendor/
+cache/playlist/*.json
+*.log
+*.tmp
+Dockerfile
+docker-compose.yml
+DOCKER.md

@@ -1,0 +1,22 @@
+services:
+  meting-api:
+    build: .
+    image: meting-api:latest
+    container_name: meting-api
+    restart: unless-stopped
+    ports:
+      - "${METING_PORT:-8080}:80"
+    environment:
+      TZ: "${TZ:-Asia/Shanghai}"
+      METING_API_URI: "${METING_API_URI:-}"
+      METING_TLYRIC: "${METING_TLYRIC:-true}"
+      METING_CACHE: "${METING_CACHE:-false}"
+      METING_CACHE_TIME: "${METING_CACHE_TIME:-86400}"
+      METING_APCU_CACHE: "${METING_APCU_CACHE:-false}"
+      METING_AUTH: "${METING_AUTH:-false}"
+      METING_AUTH_SECRET: "${METING_AUTH_SECRET:-meting-secret}"
+    volumes:
+      - meting-cache:/var/www/html/cache
+
+volumes:
+  meting-cache:

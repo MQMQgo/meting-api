@@ -1,16 +1,16 @@
 <?php
 // 设置API路径
-define('API_URI', api_uri());
+define('API_URI', env_value('METING_API_URI', api_uri()));
 // 设置中文歌词
-define('TLYRIC', true);
+define('TLYRIC', env_bool('METING_TLYRIC', true));
 // 设置歌单文件缓存及时间
-define('CACHE', false);
-define('CACHE_TIME', 86400);
+define('CACHE', env_bool('METING_CACHE', false));
+define('CACHE_TIME', env_int('METING_CACHE_TIME', 86400));
 // 设置短期缓存-需要安装apcu
-define('APCU_CACHE', false);
+define('APCU_CACHE', env_bool('METING_APCU_CACHE', false) && function_exists('apcu_exists'));
 // 设置AUTH密钥-更改'meting-secret'
-define('AUTH', false);
-define('AUTH_SECRET', 'meting-secret');
+define('AUTH', env_bool('METING_AUTH', false));
+define('AUTH_SECRET', env_value('METING_AUTH_SECRET', 'meting-secret'));
 
 if (!isset($_GET['type']) || !isset($_GET['id'])) {
     include __DIR__ . '/public/index.php';
@@ -137,7 +137,62 @@ if ($type == 'playlist') {
 
 function api_uri() // static
 {
-    return (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https://' : 'http://') . $_SERVER['HTTP_HOST'] . strtok($_SERVER['REQUEST_URI'], '?');
+    $scheme = 'http';
+    if (isset($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
+        $scheme = first_header_value($_SERVER['HTTP_X_FORWARDED_PROTO']);
+    } else if (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') {
+        $scheme = 'https';
+    }
+
+    $host = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? first_header_value($_SERVER['HTTP_X_FORWARDED_HOST']) : (isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost');
+    $request_uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/';
+
+    return $scheme . '://' . $host . strtok($request_uri, '?');
+}
+
+function first_header_value($value)
+{
+    $values = explode(',', $value);
+
+    return trim($values[0]);
+}
+
+function env_value($name, $default)
+{
+    $value = getenv($name);
+    if ($value === false || trim($value) === '') {
+        return $default;
+    }
+
+    return trim($value);
+}
+
+function env_bool($name, $default)
+{
+    $value = getenv($name);
+    if ($value === false || trim($value) === '') {
+        return $default;
+    }
+
+    $value = strtolower(trim($value));
+    if (in_array($value, array('1', 'true', 'yes', 'on'), true)) {
+        return true;
+    }
+    if (in_array($value, array('0', 'false', 'no', 'off'), true)) {
+        return false;
+    }
+
+    return $default;
+}
+
+function env_int($name, $default)
+{
+    $value = getenv($name);
+    if ($value === false || trim($value) === '' || !is_numeric($value)) {
+        return $default;
+    }
+
+    return (int) $value;
 }
 
 function auth($name)

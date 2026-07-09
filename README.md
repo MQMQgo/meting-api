@@ -41,20 +41,48 @@ include __DIR__ . '/src/Meting.php';
 ```php
 <?php
 // 设置API路径（可默认）
-define('API_URI', api_uri());
+define('API_URI', env_value('METING_API_URI', api_uri()));
 // 设置中文歌词
-define('TLYRIC', true);
+define('TLYRIC', env_bool('METING_TLYRIC', true));
 // 设置歌单文件缓存及时间
-define('CACHE', false);
-define('CACHE_TIME', 86400);
+define('CACHE', env_bool('METING_CACHE', false));
+define('CACHE_TIME', env_int('METING_CACHE_TIME', 86400));
 // 设置短期缓存-需要安装apcu
-define('APCU_CACHE', false);
+define('APCU_CACHE', env_bool('METING_APCU_CACHE', false) && function_exists('apcu_exists'));
 // 设置AUTH密钥-更改'meting-secret'
-define('AUTH', false);
-define('AUTH_SECRET', 'meting-secret');
+define('AUTH', env_bool('METING_AUTH', false));
+define('AUTH_SECRET', env_value('METING_AUTH_SECRET', 'meting-secret'));
 
 ......
 ```
+
+## Docker 部署
+
+本仓库已补充 Docker 部署文件，适合直接放到 VPS 上运行：
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+```
+
+默认访问地址：
+
+```text
+http://服务器IP:8080/
+http://服务器IP:8080/?type=song&id=591321
+```
+
+端口、缓存、APCu、鉴权密钥等配置都可以在 `.env` 里修改。完整说明见 [DOCKER.md](DOCKER.md)。
+
+## Vercel 部署
+
+本仓库也补充了 Vercel 部署配置。Vercel 不使用 Docker Compose，这里通过 `vercel-php` runtime 运行：
+
+```bash
+vercel
+```
+
+或者在 Vercel 控制台导入仓库并选择 `vercel-deploy` 分支。完整说明见 [VERCEL.md](VERCEL.md)。
 
 ## Demo
 
