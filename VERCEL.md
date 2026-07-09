@@ -2,6 +2,8 @@
 
 这个项目是 PHP 应用，Vercel 不使用 Docker Compose 部署。这里通过社区 PHP runtime `vercel-php` 运行，入口是 `api/index.php`，实际请求会转发到原来的根目录 `index.php`。
 
+`api/php.ini` 会在 Vercel 上关闭 deprecated 信息的直接输出，避免 PHP 8.x 的兼容提示提前写入响应体后影响跳转 header。
+
 ## 一键导入
 
 在 Vercel 新建项目时选择这个仓库，然后选择 `vercel-deploy` 分支。

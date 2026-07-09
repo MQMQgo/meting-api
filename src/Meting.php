@@ -25,6 +25,7 @@ class Meting
     public $proxy = null;
     public $format = false;
     public $header;
+    public $temp = array();
 
     public function __construct($value = 'netease')
     {
@@ -122,7 +123,9 @@ class Meting
                 break;
             }
         }
-        curl_close($curl);
+        if (PHP_VERSION_ID < 80000) {
+            curl_close($curl);
+        }
 
         return $this;
     }
@@ -995,7 +998,7 @@ class Meting
         }
 
         if (extension_loaded('bcmath')) {
-            $skey = strrev(utf8_encode($skey));
+            $skey = strrev($skey);
             $skey = $this->bchexdec($this->str2hex($skey));
             $skey = bcpowmod($skey, $pubkey, $modulus);
             $skey = $this->bcdechex($skey);
